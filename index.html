@@ -286,6 +286,50 @@ html.auth-locked .gate { display: block; }
   .thumb-cover { padding: 12px 13px 10px; }
   .tc-name { font-size: 19px; }
 }
+
+/* ── V2: 사용법·활용·도메인·열기 항상 노출 강화 ── */
+.item .guide { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; gap: 6px; margin-top: 4px; }
+.guide-row { grid-template-columns: 42px 1fr; gap: 8px; }
+.guide-k { font-size: 10.5px; line-height: 1.5; padding-top: 1px; }
+.guide-v { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; overflow-wrap: anywhere; }
+.item-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 9px; }
+.domain { font-size: 12px; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.go-btn { font-size: 12.5px; padding: 8px 13px; min-height: 36px; display: inline-flex; align-items: center; }
+.tab.ig-tab.active { background: linear-gradient(135deg, #F58529, #DD2A7B 62%, #8134AF); border-color: transparent; color: #fff; }
+.tab.ig-tab.active .n { color: rgba(255,255,255,.82); }
+
+/* ── V2: 카드 썸네일 사진 업로드 / 기본으로 ── */
+.thumb-tools { position: absolute; right: 8px; bottom: 8px; z-index: 4; display: flex; align-items: center; gap: 6px; }
+.photo-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--pill); background: rgba(17,17,17,.74); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: background .15s, transform .1s; white-space: nowrap; }
+.photo-btn:hover { background: rgba(17,17,17,.92); }
+.photo-btn:active { transform: scale(.97); }
+.photo-btn svg { flex: 0 0 auto; }
+.photo-reset { min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--pill); background: rgba(255,255,255,.94); color: #111; font-size: 11px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.22); white-space: nowrap; }
+.photo-reset:hover { background: #fff; }
+.photo-reset[hidden], .photo-btn[hidden], .photo-remove[hidden], .photo-drop-empty[hidden], .photo-drop img[hidden], .toast-undo[hidden] { display: none; }
+.thumb.dragover { outline: 3px solid var(--accent); outline-offset: -3px; }
+.thumb.dragover::before { content: "여기에 놓으면 사진이 바뀌어요"; position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(17,17,17,.62); color: #fff; font-size: 12.5px; font-weight: 700; text-align: center; padding: 12px; }
+.thumb img[data-custom] { z-index: 2; }
+@media (max-width: 560px) {
+  .photo-btn { min-height: 42px; padding: 0 12px; font-size: 12px; }
+  .photo-reset { min-height: 38px; }
+  .item .guide { padding: 10px 10px; }
+}
+
+/* ── V2: 내 아카이빙 사진 업로드 ── */
+.note-photo-field { display: flex; flex-direction: column; gap: 6px; }
+.np-label { font-size: 11.5px; font-weight: 700; color: var(--ink-3); letter-spacing: .02em; }
+.photo-drop { position: relative; border: 1.5px dashed var(--line-2); border-radius: var(--radius-sm); background: var(--bg); min-height: 136px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; transition: border-color .15s, background .15s; }
+.photo-drop:hover { border-color: var(--accent); }
+.photo-drop.dragover { border-color: var(--accent); background: var(--accent-soft); }
+.photo-drop.has-photo { border-style: solid; border-color: var(--line); background: #111; }
+.photo-drop img { display: block; width: 100%; max-height: 280px; object-fit: cover; }
+.photo-drop-empty { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--ink-2); font-size: 12.5px; padding: 20px 16px; text-align: center; line-height: 1.5; }
+.photo-drop-empty b { font-size: 13.5px; color: var(--ink); }
+.photo-drop-empty svg { color: var(--ink-2); }
+.photo-remove { position: absolute; top: 8px; right: 8px; z-index: 2; min-height: 36px; padding: 0 11px; border: 0; border-radius: var(--pill); background: rgba(17,17,17,.78); color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.note-card .note-photo { margin: 2px 0 4px; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; background: var(--surface-2); }
+.note-card .note-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -318,7 +362,6 @@ html.auth-locked .gate { display: block; }
         </div>
         <nav class="seg" id="segNav" aria-label="페이지 전환">
           <button class="seg-btn active" data-page="refs" type="button">레퍼런스</button>
-          <button class="seg-btn" data-page="insta" type="button">인스타</button>
           <button class="seg-btn" data-page="notes" type="button">내 아카이빙</button>
         </nav>
         <div class="top-right">
@@ -384,9 +427,10 @@ html.auth-locked .gate { display: block; }
         </div>
         <div class="tabs-scroll">
           <div class="tabs" role="tablist" id="tabs">
-            <button class="tab active" data-cat="all" type="button">전체 <span class="n" data-cnt="all">164</span></button>
+            <button class="tab active" data-cat="all" type="button">전체 <span class="n" data-cnt="all">189</span></button>
             <button class="tab fav-tab" data-cat="fav" type="button">찜한 것 <span class="n" data-cnt="fav">0</span></button>
             <button class="tab hidden-tab" data-cat="hidden" type="button">숨긴 항목 <span class="n" data-cnt="hidden">(0)</span></button>
+            <button class="tab ig-tab" data-cat="insta" type="button">인스타 <span class="n" data-cnt="insta">25</span></button>
           <button class="tab" data-cat="runway" type="button">런웨이 <span class="n" data-cnt="runway">7</span></button>
           <button class="tab" data-cat="magazine" type="button">매거진 <span class="n" data-cnt="magazine">14</span></button>
           <button class="tab" data-cat="graphic" type="button">그래픽·무드 <span class="n" data-cnt="graphic">31</span></button>
@@ -407,7 +451,7 @@ html.auth-locked .gate { display: block; }
       </div>
 
       <div class="meta-bar">
-        <span id="statusText">표시 중 <strong>164</strong>개</span>
+        <span id="statusText">표시 중 <strong>189</strong>개</span>
         <span>별 저장 · 휴지통 숨기기</span>
       </div>
 
@@ -4291,42 +4335,11 @@ html.auth-locked .gate { display: block; }
       </div>
     </article>
 
-            <div class="empty" id="empty">조건에 맞는 항목이 없어요. 다른 키워드나 탭을 눌러 보세요.</div>
-    </main>
-
-    <main id="pageInsta" class="page" hidden>
-      <div class="insta-head">
-        <div>
-          <h2 class="page-title">인스타 계정</h2>
-          <p class="page-sub">인스타그램에서 디깅한 계정 25곳 · 핸들·분야·사용법·활용을 한눈에.</p>
-        </div>
-        <span class="count-pill">계정 <b id="instaTotal">25</b></span>
+<!-- INSTAGRAM · 인스타 (25) -->
+<article class="item insta-card has-thumb" data-id="behind-the-lens" data-cat="insta" data-search="behind the lens behind_the_lenssse 비하인드더렌즈 인스타그램 크리에이티브 디렉터 스타일리스트 프로덕션 디자이너 must.know.trend 화보 무드보드 연출">
+      <div class="thumb is-cover" style="--cover-a:#792B0C;--cover-b:#92AF1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="B"><span class="tc-k">크리에이티브 · 연출</span><span class="tc-name">@behind_the_lenssse</span><span class="tc-dom">Behind the Lens</span></div>
       </div>
-
-      <div class="controls">
-        <div class="search-row">
-          <span class="search-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
-          </span>
-          <input id="iq" type="search" placeholder="핸들, 분야 검색 (예: 아카이브, 스타일링, 글쓰기)" autocomplete="off">
-          <button id="iClear" type="button" aria-label="검색어 지우기">CLR</button>
-        </div>
-        <div class="tabs-scroll">
-          <div class="tabs" role="tablist" id="itabs">
-            <button class="tab itab active" data-icat="all" type="button">전체 <span class="n" data-icnt="all">25</span></button>
-            <button class="tab itab fav-tab" data-icat="fav" type="button">찜한 것 <span class="n" data-icnt="fav">0</span></button>
-            <button class="tab itab hidden-tab" data-icat="hidden" type="button">숨긴 항목 <span class="n" data-icnt="hidden">(0)</span></button>
-          </div>
-        </div>
-      </div>
-
-      <div class="meta-bar">
-        <span id="iStatusText">표시 중 <strong>25</strong>개</span>
-        <span>별 저장 · 휴지통 숨기기</span>
-      </div>
-
-      <div class="grid list insta-grid" id="instaList">
-<article class="item" data-id="behind-the-lens" data-cat="insta" data-search="behind the lens behind_the_lenssse 비하인드더렌즈 인스타그램 크리에이티브 디렉터 스타일리스트 프로덕션 디자이너 must.know.trend 화보 무드보드 연출">
       <div class="item-top">
         <span class="cat-tag ig-tag">크리에이티브 · 연출</span>
         <div class="item-actions">
@@ -4346,7 +4359,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/behind_the_lenssse/" aria-label="Behind the Lens (@behind_the_lenssse) 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="apse" data-cat="insta" data-search="apse anna apse 인스타그램 착장 스타일링 스타일 패션 must.know.trend 룩북 데님 무드보드">
+<article class="item insta-card has-thumb" data-id="apse" data-cat="insta" data-search="apse anna apse 인스타그램 착장 스타일링 스타일 패션 must.know.trend 룩북 데님 무드보드">
+      <div class="thumb is-cover" style="--cover-a:#792E0C;--cover-b:#8DAF1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="A"><span class="tc-k">스타일링</span><span class="tc-name">@apse</span><span class="tc-dom">Anna Apse</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">스타일링</span>
         <div class="item-actions">
@@ -4366,7 +4382,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/apse/" aria-label="@apse (Anna Apse) 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="synapse" data-cat="insta" data-search="synapse 시냅스 인스타그램 과학 의학 연구 이야기 읽을거리 must.know.trend 교양">
+<article class="item insta-card has-thumb" data-id="synapse" data-cat="insta" data-search="synapse 시냅스 인스타그램 과학 의학 연구 이야기 읽을거리 must.know.trend 교양">
+      <div class="thumb is-cover" style="--cover-a:#790C79;--cover-b:#AF1D29">
+        <div class="thumb-cover" aria-hidden="true" data-mark="S"><span class="tc-k">과학 · 교양</span><span class="tc-name">@synapse</span><span class="tc-dom">Your Home for Science</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">과학 · 교양</span>
         <div class="item-actions">
@@ -4386,7 +4405,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/synapse/" aria-label="@synapse (Your Home for Science) 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-archivehome-" data-cat="insta" data-search="archivehome_ 아카이브홈 인스타 패션 아카이브 책 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-archivehome-" data-cat="insta" data-search="archivehome_ 아카이브홈 인스타 패션 아카이브 책 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C4D;--cover-b:#AF4B1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="A"><span class="tc-k">패션 아카이브 · 도서</span><span class="tc-name">@archivehome_</span><span class="tc-dom">instagram.com/archivehome_</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">패션 아카이브 · 도서</span>
         <div class="item-actions">
@@ -4406,7 +4428,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/archivehome_/" aria-label="@archivehome_ 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-curation-club" data-cat="insta" data-search="curation club 큐레이션 클럽 인스타 디자인 사이트 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-curation-club" data-cat="insta" data-search="curation club 큐레이션 클럽 인스타 디자인 사이트 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C15;--cover-b:#AF971D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="C"><span class="tc-k">디자인 툴 · 사이트</span><span class="tc-name">@curation_club</span><span class="tc-dom">instagram.com/curation_club</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">디자인 툴 · 사이트</span>
         <div class="item-actions">
@@ -4426,7 +4451,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/curation_club/" aria-label="@curation_club 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-yllo-selection" data-cat="insta" data-search="yllo selection 인테리어 공간 레퍼런스 인스타 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-yllo-selection" data-cat="insta" data-search="yllo selection 인테리어 공간 레퍼런스 인스타 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C3B;--cover-b:#AF631D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="Y"><span class="tc-k">인테리어 · 공간</span><span class="tc-name">@yllo_selection</span><span class="tc-dom">instagram.com/yllo_selection</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">인테리어 · 공간</span>
         <div class="item-actions">
@@ -4446,7 +4474,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/yllo_selection/" aria-label="@yllo_selection 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-aplan-official" data-cat="insta" data-search="aplan official 에이플랜 인스타 브랜드 매거진 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-aplan-official" data-cat="insta" data-search="aplan official 에이플랜 인스타 브랜드 매거진 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C63;--cover-b:#AF2E1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="A"><span class="tc-k">브랜드 · 리서치</span><span class="tc-name">@aplan.official</span><span class="tc-dom">instagram.com/aplan.official</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">브랜드 · 리서치</span>
         <div class="item-actions">
@@ -4466,7 +4497,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/aplan.official/" aria-label="@aplan.official 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-peaxeforlee" data-cat="insta" data-search="peaxeforlee 피크포리 인스타 디자인 레퍼런스 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-peaxeforlee" data-cat="insta" data-search="peaxeforlee 피크포리 인스타 디자인 레퍼런스 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C68;--cover-b:#AF261D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="P"><span class="tc-k">디자인 레퍼런스</span><span class="tc-name">@peaxeforlee</span><span class="tc-dom">instagram.com/peaxeforlee</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">디자인 레퍼런스</span>
         <div class="item-actions">
@@ -4486,7 +4520,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/peaxeforlee/" aria-label="@peaxeforlee 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-alltid-web" data-cat="insta" data-search="alltid web 올티드 빈티지 중고거래 인스타 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-alltid-web" data-cat="insta" data-search="alltid web 올티드 빈티지 중고거래 인스타 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C58;--cover-b:#AF3C1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="A"><span class="tc-k">빈티지 · 중고</span><span class="tc-name">@alltid.web</span><span class="tc-dom">instagram.com/alltid.web</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">빈티지 · 중고</span>
         <div class="item-actions">
@@ -4506,7 +4543,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/alltid.web/" aria-label="@alltid.web 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-fashionsnapcom" data-cat="insta" data-search="fashionsnapcom 패션스냅 인스타 일본 패션 뉴스 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-fashionsnapcom" data-cat="insta" data-search="fashionsnapcom 패션스냅 인스타 일본 패션 뉴스 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C3F;--cover-b:#AF5E1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="F"><span class="tc-k">패션 뉴스</span><span class="tc-name">@fashionsnapcom</span><span class="tc-dom">instagram.com/fashionsnapcom</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">패션 뉴스</span>
         <div class="item-actions">
@@ -4526,7 +4566,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/fashionsnapcom/" aria-label="@fashionsnapcom 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-pick-geul" data-cat="insta" data-search="pick geul 픽글 인스타 글쓰기 독서 창작 사이트 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-pick-geul" data-cat="insta" data-search="pick geul 픽글 인스타 글쓰기 독서 창작 사이트 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C3D;--cover-b:#AF611D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="P"><span class="tc-k">글쓰기 · 독서</span><span class="tc-name">@pick_geul</span><span class="tc-dom">instagram.com/pick_geul</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">글쓰기 · 독서</span>
         <div class="item-actions">
@@ -4546,7 +4589,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/pick_geul/" aria-label="@pick_geul 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-onesipofart" data-cat="insta" data-search="onesipofart 원시포아트 인스타 논문 예술이론 미대생 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-onesipofart" data-cat="insta" data-search="onesipofart 원시포아트 인스타 논문 예술이론 미대생 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C5C;--cover-b:#AF371D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="O"><span class="tc-k">예술이론 · 논문</span><span class="tc-name">@onesipofart</span><span class="tc-dom">instagram.com/onesipofart</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">예술이론 · 논문</span>
         <div class="item-actions">
@@ -4566,7 +4612,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/onesipofart/" aria-label="@onesipofart 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-mr-ginger--designlife" data-cat="insta" data-search="mr ginger designlife 미스터진저 디자인라이프 인스타 그래픽 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-mr-ginger--designlife" data-cat="insta" data-search="mr ginger designlife 미스터진저 디자인라이프 인스타 그래픽 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#791C0C;--cover-b:#A6AF1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="M"><span class="tc-k">디자인 아카이브</span><span class="tc-name">@mr.ginger__designlife</span><span class="tc-dom">instagram.com/mr.ginger__designlife</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">디자인 아카이브</span>
         <div class="item-actions">
@@ -4586,7 +4635,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/mr.ginger__designlife/" aria-label="@mr.ginger__designlife 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-codyon-official" data-cat="insta" data-search="codyon official 코디온 인스타 패션 영감 사이트 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-codyon-official" data-cat="insta" data-search="codyon official 코디온 인스타 패션 영감 사이트 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C35;--cover-b:#AF6B1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="C"><span class="tc-k">패션 영감</span><span class="tc-name">@codyon_official</span><span class="tc-dom">instagram.com/codyon_official</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">패션 영감</span>
         <div class="item-actions">
@@ -4606,7 +4658,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/codyon_official/" aria-label="@codyon_official 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-must-know-trend" data-cat="insta" data-search="must know trend 머스트노우트렌드 인스타 영감 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-must-know-trend" data-cat="insta" data-search="must know trend 머스트노우트렌드 인스타 영감 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C71;--cover-b:#AF1D1F">
+        <div class="thumb-cover" aria-hidden="true" data-mark="M"><span class="tc-k">영감 창고</span><span class="tc-name">@must.know.trend</span><span class="tc-dom">instagram.com/must.know.trend</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">영감 창고</span>
         <div class="item-actions">
@@ -4626,7 +4681,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/must.know.trend/" aria-label="@must.know.trend 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-conbowl" data-cat="insta" data-search="conbowl 콘볼 인스타 영감 레퍼런스 사이트 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-conbowl" data-cat="insta" data-search="conbowl 콘볼 인스타 영감 레퍼런스 사이트 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#791C0C;--cover-b:#A6AF1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="C"><span class="tc-k">레퍼런스 사이트</span><span class="tc-name">@conbowl</span><span class="tc-dom">instagram.com/conbowl</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">레퍼런스 사이트</span>
         <div class="item-actions">
@@ -4646,7 +4704,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/conbowl/" aria-label="@conbowl 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-serendipitydesignclub" data-cat="insta" data-search="serendipity design club 세렌디피티 디자인 클럽 인스타 웹 그래픽 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-serendipitydesignclub" data-cat="insta" data-search="serendipity design club 세렌디피티 디자인 클럽 인스타 웹 그래픽 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C23;--cover-b:#AF831D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="S"><span class="tc-k">웹 · 그래픽 트렌드</span><span class="tc-name">@serendipitydesignclub</span><span class="tc-dom">instagram.com/serendipitydesignclub</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">웹 · 그래픽 트렌드</span>
         <div class="item-actions">
@@ -4666,7 +4727,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/serendipitydesignclub/" aria-label="@serendipitydesignclub 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-nonsans-mag" data-cat="insta" data-search="nonsans mag 논산스 매거진 인스타 디자인 도구 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-nonsans-mag" data-cat="insta" data-search="nonsans mag 논산스 매거진 인스타 디자인 도구 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#79270C;--cover-b:#97AF1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="N"><span class="tc-k">디자인 도구 · 이미지</span><span class="tc-name">@nonsans_mag</span><span class="tc-dom">instagram.com/nonsans_mag</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">디자인 도구 · 이미지</span>
         <div class="item-actions">
@@ -4686,7 +4750,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/nonsans_mag/" aria-label="@nonsans_mag 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-orchideyam" data-cat="insta" data-search="orchideyam 오키디아 인스타 패션 아카이브 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-orchideyam" data-cat="insta" data-search="orchideyam 오키디아 인스타 패션 아카이브 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C25;--cover-b:#AF811D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="O"><span class="tc-k">패션 아카이브</span><span class="tc-name">@orchideyam</span><span class="tc-dom">instagram.com/orchideyam</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">패션 아카이브</span>
         <div class="item-actions">
@@ -4706,7 +4773,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/orchideyam/" aria-label="@orchideyam 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-design-mimm" data-cat="insta" data-search="design mimm 디자인 밈 인스타 디자인 소스 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-design-mimm" data-cat="insta" data-search="design mimm 디자인 밈 인스타 디자인 소스 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#791E0C;--cover-b:#A3AF1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="D"><span class="tc-k">디자인 리소스</span><span class="tc-name">@design.mimm</span><span class="tc-dom">instagram.com/design.mimm</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">디자인 리소스</span>
         <div class="item-actions">
@@ -4726,7 +4796,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/design.mimm/" aria-label="@design.mimm 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-tpp-mag" data-cat="insta" data-search="tpp mag 티피피 매거진 인스타 취향 미감 수전 손택 디터 람스 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-tpp-mag" data-cat="insta" data-search="tpp mag 티피피 매거진 인스타 취향 미감 수전 손택 디터 람스 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C44;--cover-b:#AF571D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="T"><span class="tc-k">취향 · 미감</span><span class="tc-name">@tpp.mag</span><span class="tc-dom">instagram.com/tpp.mag</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">취향 · 미감</span>
         <div class="item-actions">
@@ -4746,7 +4819,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/tpp.mag/" aria-label="@tpp.mag 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-tae-yunn6" data-cat="insta" data-search="tae yunn6 태윤 미감 기르는 법 인스타 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-tae-yunn6" data-cat="insta" data-search="tae yunn6 태윤 미감 기르는 법 인스타 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C4C;--cover-b:#AF4E1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="T"><span class="tc-k">AI · 미감</span><span class="tc-name">@tae_yunn6</span><span class="tc-dom">instagram.com/tae_yunn6</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">AI · 미감</span>
         <div class="item-actions">
@@ -4766,7 +4842,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/tae_yunn6/" aria-label="@tae_yunn6 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-trendedit-on" data-cat="insta" data-search="trendedit on 트렌드에딧 인스타 패션에디터 어플 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-trendedit-on" data-cat="insta" data-search="trendedit on 트렌드에딧 인스타 패션에디터 어플 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C17;--cover-b:#AF951D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="T"><span class="tc-k">패션 에디터 추천</span><span class="tc-name">@trendedit.on</span><span class="tc-dom">instagram.com/trendedit.on</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">패션 에디터 추천</span>
         <div class="item-actions">
@@ -4786,7 +4865,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/trendedit.on/" aria-label="@trendedit.on 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-closet-hang-out" data-cat="insta" data-search="closet hang out 클로젯 행아웃 인스타 옷 사이트 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-closet-hang-out" data-cat="insta" data-search="closet hang out 클로젯 행아웃 인스타 옷 사이트 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C51;--cover-b:#AF461D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="C"><span class="tc-k">패션 사이트</span><span class="tc-name">@closet_hang_out</span><span class="tc-dom">instagram.com/closet_hang_out</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">패션 사이트</span>
         <div class="item-actions">
@@ -4806,7 +4888,10 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/closet_hang_out/" aria-label="@closet_hang_out 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-<article class="item" data-id="ig-b-schooldesign" data-cat="insta" data-search="b.schooldesign 비스쿨디자인 인스타 가구 소재 cmf 인스타그램 instagram 계정">
+<article class="item insta-card has-thumb" data-id="ig-b-schooldesign" data-cat="insta" data-search="b.schooldesign 비스쿨디자인 인스타 가구 소재 cmf 인스타그램 instagram 계정">
+      <div class="thumb is-cover" style="--cover-a:#790C1C;--cover-b:#AF8D1D">
+        <div class="thumb-cover" aria-hidden="true" data-mark="B"><span class="tc-k">가구 · 소재 · CMF</span><span class="tc-name">@b.schooldesign</span><span class="tc-dom">instagram.com/b.schooldesign</span></div>
+      </div>
       <div class="item-top">
         <span class="cat-tag ig-tag">가구 · 소재 · CMF</span>
         <div class="item-actions">
@@ -4826,9 +4911,7 @@ html.auth-locked .gate { display: block; }
         <a class="go-btn ig-open" href="https://www.instagram.com/b.schooldesign/" aria-label="@b.schooldesign 인스타 열기">인스타 열기 ↗</a>
       </div>
     </article>
-      </div>
-
-      <div class="empty" id="instaEmpty">조건에 맞는 인스타 계정이 없어요. 다른 키워드나 탭을 눌러 보세요.</div>
+            <div class="empty" id="empty">조건에 맞는 항목이 없어요. 다른 키워드나 탭을 눌러 보세요.</div>
     </main>
 
     <main id="pageNotes" class="page" hidden>
@@ -4866,6 +4949,19 @@ html.auth-locked .gate { display: block; }
           <label for="noteTags">태그<input id="noteTags" type="text" placeholder="쉼표로 구분: 무드보드, 로고" autocomplete="off"></label>
         </div>
         <label for="noteMemo">한 줄 메모<input id="noteMemo" type="text" placeholder="왜 저장했는지 한 줄" autocomplete="off"></label>
+        <div class="note-photo-field">
+          <span class="np-label" id="notePhotoLabel">사진</span>
+          <div class="photo-drop" id="notePhotoDrop" role="button" tabindex="0" aria-labelledby="notePhotoLabel" aria-label="사진 올리기 — 클릭하거나 여기로 끌어다 놓기">
+            <img id="notePhotoPreview" alt="올린 사진 미리보기" hidden>
+            <div class="photo-drop-empty" id="notePhotoEmpty">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.2h7L17 8h3v11H4z"/><circle cx="12" cy="13.4" r="3.4"/></svg>
+              <b>사진 올리기</b>
+              <span>클릭하거나 사진을 여기로 끌어다 놓기</span>
+            </div>
+            <button type="button" class="photo-remove" id="notePhotoRemove" hidden>사진 제거 ✕</button>
+          </div>
+          <input type="file" id="notePhotoInput" accept="image/*" hidden>
+        </div>
         <div class="note-form-actions">
           <button type="button" class="btn-ghost" id="noteCancelBtn">취소</button>
           <button type="submit" class="btn-primary" id="noteSaveBtn">저장</button>
@@ -4886,36 +4982,36 @@ html.auth-locked .gate { display: block; }
     <button class="toast-undo" id="toastUndo" type="button">되돌리기</button>
   </div>
 
+  <input type="file" id="cardPhotoInput" accept="image/*" hidden>
+
 <script>
 (function () {
   var FAV_PREFIX = "ref_fav_";
   var HIDE_PREFIX = "ref_hide_";
+  var IMG_PREFIX = "ref_img_";
   var NOTE_KEY = "my_archive_notes_v1";
+  var QUOTA_MSG = "저장 공간이 부족해요. 불필요한 사진을 지우거나 더 작은 이미지를 올려 주세요.";
 
-  var items = Array.prototype.slice.call(document.querySelectorAll(".item"));
-  var refItems = Array.prototype.slice.call(document.querySelectorAll("#list .item"));
-  var instaItems = Array.prototype.slice.call(document.querySelectorAll("#instaList .item"));
+  var items = Array.prototype.slice.call(document.querySelectorAll("#list .item"));
+  var itemById = {};
+  items.forEach(function (el) { itemById[el.getAttribute("data-id")] = el; });
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab[data-cat]"));
-  var itabs = Array.prototype.slice.call(document.querySelectorAll(".itab[data-icat]"));
   var listEl = document.getElementById("list");
-  var instaListEl = document.getElementById("instaList");
   var q = document.getElementById("q");
   var clearBtn = document.getElementById("clearBtn");
-  var iq = document.getElementById("iq");
-  var iClear = document.getElementById("iClear");
   var statusText = document.getElementById("statusText");
-  var iStatusText = document.getElementById("iStatusText");
   var savedCountEl = document.getElementById("savedCount");
   var emptyEl = document.getElementById("empty");
-  var instaEmptyEl = document.getElementById("instaEmpty");
   var hiddenTab = document.querySelector('.tab[data-cat="hidden"]');
-  var iHiddenTab = document.querySelector('.itab[data-icat="hidden"]');
   var toastEl = document.getElementById("toast");
   var toastMsgEl = document.getElementById("toastMsg");
   var toastUndo = document.getElementById("toastUndo");
+  var cardPhotoInput = document.getElementById("cardPhotoInput");
+  var photoTargetId = null;
 
   var STAR_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.6 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>';
   var STAR_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.6 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>';
+  var CAMERA_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.4" r="3.4"/></svg>';
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -4923,15 +5019,10 @@ html.auth-locked .gate { display: block; }
     });
   }
 
-  /* ── 레퍼런스 탭 상태 ── */
+  /* ── 탭 상태 (레퍼런스 안의 카테고리 필터 · 인스타 포함) ── */
   var currentCat = "all";
   try { currentCat = sessionStorage.getItem("ref_tab") || "all"; } catch (e) {}
   if (currentCat !== "all" && currentCat !== "fav" && currentCat !== "hidden" && !document.querySelector('.tab[data-cat="' + currentCat + '"]')) currentCat = "all";
-
-  /* ── 인스타 탭 상태 ── */
-  var currentICat = "all";
-  try { currentICat = sessionStorage.getItem("ref_itab") || "all"; } catch (e) {}
-  if (currentICat !== "all" && currentICat !== "fav" && currentICat !== "hidden") currentICat = "all";
 
   var prefChangeHook = null;
   var applyingRemote = false;
@@ -4946,24 +5037,21 @@ html.auth-locked .gate { display: block; }
     try { if (val) localStorage.setItem(HIDE_PREFIX + id, "1"); else localStorage.removeItem(HIDE_PREFIX + id); } catch (e) {}
     if (!applyingRemote && prefChangeHook) prefChangeHook(id);
   }
+  function getCustomImg(id) { try { return localStorage.getItem(IMG_PREFIX + id) || ""; } catch (e) { return ""; } }
+  function removeCustomImg(id) { try { localStorage.removeItem(IMG_PREFIX + id); } catch (e) {} }
 
   var catCounts = { all: 0 }, hiddenCount = 0, favCount = 0;
-  var iCounts = { all: 0 }, iHiddenCount = 0, iFavCount = 0;
   function updateStarsAndCounts() {
     catCounts = { all: 0, fav: 0, hidden: 0 };
-    iCounts = { all: 0, fav: 0, hidden: 0 };
-    hiddenCount = 0; favCount = 0; iHiddenCount = 0; iFavCount = 0;
+    tabs.forEach(function (t) { catCounts[t.getAttribute("data-cat")] = 0; });
+    hiddenCount = 0; favCount = 0;
     items.forEach(function (el) {
       var id = el.getAttribute("data-id");
       var cat = el.getAttribute("data-cat");
-      var isInsta = cat === "insta";
       var hidden = isHidden(id);
       var on = isFav(id);
       if (hidden) {
-        if (isInsta) iHiddenCount++; else hiddenCount++;
-      } else if (isInsta) {
-        iCounts.all++;
-        if (on) iFavCount++;
+        hiddenCount++;
       } else {
         if (catCounts[cat] === undefined) catCounts[cat] = 0;
         catCounts.all++;
@@ -4979,19 +5067,12 @@ html.auth-locked .gate { display: block; }
     });
     catCounts.fav = favCount;
     catCounts.hidden = hiddenCount;
-    iCounts.fav = iFavCount;
-    iCounts.hidden = iHiddenCount;
-    savedCountEl.textContent = String(favCount + iFavCount);
+    savedCountEl.textContent = String(favCount);
     Object.keys(catCounts).forEach(function (k) {
       var span = document.querySelector('[data-cnt="' + k + '"]');
       if (span) span.textContent = k === "hidden" ? "(" + catCounts[k] + ")" : String(catCounts[k]);
     });
-    Object.keys(iCounts).forEach(function (k) {
-      var span = document.querySelector('[data-icnt="' + k + '"]');
-      if (span) span.textContent = k === "hidden" ? "(" + iCounts[k] + ")" : String(iCounts[k]);
-    });
     if (hiddenTab) hiddenTab.classList.toggle("has-items", hiddenCount > 0);
-    if (iHiddenTab) iHiddenTab.classList.toggle("has-items", iHiddenCount > 0);
   }
 
   function render() {
@@ -5000,7 +5081,7 @@ html.auth-locked .gate { display: block; }
     var isHiddenView = currentCat === "hidden";
     var shown = 0;
     listEl.classList.toggle("show-hidden", isHiddenView);
-    refItems.forEach(function (el) {
+    items.forEach(function (el) {
       var id = el.getAttribute("data-id");
       var cat = el.getAttribute("data-cat");
       var hidden = isHidden(id);
@@ -5023,54 +5104,43 @@ html.auth-locked .gate { display: block; }
     tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-cat") === currentCat); });
   }
 
-  function renderInsta() {
-    var term = (iq.value || "").trim().toLowerCase();
-    iClear.classList.toggle("show", term.length > 0);
-    var isHiddenView = currentICat === "hidden";
-    var shown = 0;
-    instaListEl.classList.toggle("show-hidden", isHiddenView);
-    instaItems.forEach(function (el) {
-      var id = el.getAttribute("data-id");
-      var hidden = isHidden(id);
-      var hay = (el.getAttribute("data-search") + " " + el.textContent).toLowerCase();
-      var matchCat;
-      if (currentICat === "all") matchCat = !hidden;
-      else if (currentICat === "fav") matchCat = !hidden && isFav(id);
-      else matchCat = hidden;
-      var matchQ = !term || hay.indexOf(term) !== -1;
-      var vis = matchCat && matchQ;
-      el.classList.toggle("hidden", !vis);
-      if (vis) shown++;
-    });
-    if (iStatusText) iStatusText.innerHTML = "표시 중 <strong>" + shown + "</strong>개";
-    if (instaEmptyEl) {
-      instaEmptyEl.textContent = isHiddenView
-        ? "숨긴 인스타 계정이 없어요. 항목의 휴지통을 누르면 여기 모여요."
-        : "조건에 맞는 인스타 계정이 없어요. 다른 키워드나 탭을 눌러 보세요.";
-      instaEmptyEl.classList.toggle("show", shown === 0);
-    }
-    itabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-icat") === currentICat); });
-  }
-
-  /* Undo toast (references) */
-  var lastHiddenId = null, toastTimer = null;
+  /* ── Toast (되돌리기 / 알림 공용) ── */
+  var lastHiddenId = null, toastTimer = null, toastKind = "undo";
   function hideToast() {
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
     toastEl.classList.remove("show");
     toastEl.setAttribute("aria-hidden", "true");
+    lastHiddenId = null;
   }
-  function showToast(id, name) {
-    lastHiddenId = id;
-    toastMsgEl.textContent = (name ? "\u2018" + name + "\u2019 " : "") + "삭제했어요";
+  function armToast(ms) {
     toastEl.classList.add("show");
     toastEl.setAttribute("aria-hidden", "false");
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastTimer = null; toastEl.classList.remove("show"); toastEl.setAttribute("aria-hidden", "true"); lastHiddenId = null; }, 6000);
+    toastTimer = setTimeout(function () {
+      toastTimer = null;
+      toastEl.classList.remove("show");
+      toastEl.setAttribute("aria-hidden", "true");
+      lastHiddenId = null;
+    }, ms);
+  }
+  function showToast(id, name) {
+    toastKind = "undo";
+    lastHiddenId = id;
+    toastUndo.hidden = false;
+    toastMsgEl.textContent = (name ? "\u2018" + name + "\u2019 " : "") + "삭제했어요";
+    armToast(6000);
+  }
+  function showNotice(msg) {
+    toastKind = "notice";
+    lastHiddenId = null;
+    toastUndo.hidden = true;
+    toastMsgEl.textContent = msg;
+    armToast(4200);
   }
   toastUndo.addEventListener("click", function () {
-    if (!lastHiddenId) return;
+    if (!lastHiddenId || toastKind !== "undo") return;
     var id = lastHiddenId; lastHiddenId = null;
-    setHidden(id, false); hideToast(); updateStarsAndCounts(); render(); renderInsta();
+    setHidden(id, false); hideToast(); updateStarsAndCounts(); render();
   });
 
   items.forEach(function (el) {
@@ -5082,18 +5152,18 @@ html.auth-locked .gate { display: block; }
       var next = !isFav(id);
       setFav(id, next);
       updateStarsAndCounts();
-      render(); renderInsta();
+      render();
     });
     var del = el.querySelector(".del-btn");
     del.addEventListener("click", function () {
       if (isHidden(id)) return;
-      setHidden(id, true); updateStarsAndCounts(); render(); renderInsta(); showToast(id, name);
+      setHidden(id, true); updateStarsAndCounts(); render(); showToast(id, name);
     });
     var restore = el.querySelector(".restore-btn");
     restore.addEventListener("click", function () {
       setHidden(id, false);
       if (lastHiddenId === id) hideToast();
-      updateStarsAndCounts(); render(); renderInsta();
+      updateStarsAndCounts(); render();
     });
   });
 
@@ -5104,40 +5174,25 @@ html.auth-locked .gate { display: block; }
       render();
     });
   });
-  itabs.forEach(function (t) {
-    t.addEventListener("click", function () {
-      currentICat = t.getAttribute("data-icat");
-      try { sessionStorage.setItem("ref_itab", currentICat); } catch (e) {}
-      renderInsta();
-    });
-  });
   q.addEventListener("input", render);
   clearBtn.addEventListener("click", function () { q.value = ""; q.focus(); render(); });
-  if (iq) iq.addEventListener("input", renderInsta);
-  if (iClear) iClear.addEventListener("click", function () { iq.value = ""; iq.focus(); renderInsta(); });
-
-  var instaTotalEl = document.getElementById("instaTotal");
-  if (instaTotalEl) instaTotalEl.textContent = String(instaItems.length);
 
   Array.prototype.slice.call(document.querySelectorAll('a[href^="http"]')).forEach(function (a) {
     a.target = "_blank"; a.rel = "noopener noreferrer";
   });
 
-  /* ── Pages: 레퍼런스 / 인스타 / 내 아카이빙 ── */
+  /* ── Pages: 레퍼런스 / 내 아카이빙 ── */
   var pageRefs = document.getElementById("pageRefs");
-  var pageInsta = document.getElementById("pageInsta");
   var pageNotes = document.getElementById("pageNotes");
   var segBtns = Array.prototype.slice.call(document.querySelectorAll(".seg-btn[data-page]"));
   var currentPage = "refs";
   try { currentPage = sessionStorage.getItem("ref_page") || "refs"; } catch (e) {}
-  if (currentPage !== "refs" && currentPage !== "insta" && currentPage !== "notes") currentPage = "refs";
+  if (currentPage !== "refs" && currentPage !== "notes") currentPage = "refs";
   function setPage(p) {
-    currentPage = (p === "notes" || p === "insta") ? p : "refs";
+    currentPage = p === "notes" ? "notes" : "refs";
     pageRefs.classList.toggle("active", currentPage === "refs");
-    pageInsta.classList.toggle("active", currentPage === "insta");
     pageNotes.classList.toggle("active", currentPage === "notes");
     pageRefs.hidden = currentPage !== "refs";
-    pageInsta.hidden = currentPage !== "insta";
     pageNotes.hidden = currentPage !== "notes";
     segBtns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-page") === currentPage); });
     try { sessionStorage.setItem("ref_page", currentPage); } catch (e) {}
@@ -5175,6 +5230,151 @@ html.auth-locked .gate { display: block; }
     showQuote(0); restartEdTimer();
   }
 
+  /* ── 사진 압축 (가로 최대 900px · JPEG 품질 0.78) ── */
+  function compressImageFile(file, maxW, quality) {
+    maxW = maxW || 900; quality = quality || 0.78;
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error("no-file")); return; }
+      var isImgType = /^image\//.test(file.type || "");
+      var isImgName = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name || "");
+      if (!isImgType && !isImgName) { reject(new Error("not-image")); return; }
+      var url = "";
+      try { url = URL.createObjectURL(file); } catch (e) { reject(new Error("read-failed")); return; }
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error("bad-image");
+          var scale = Math.min(1, maxW / w);
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var out = canvas.toDataURL("image/jpeg", quality);
+          try { URL.revokeObjectURL(url); } catch (e2) {}
+          resolve({ dataUrl: out, width: cw, height: ch });
+        } catch (err) {
+          try { URL.revokeObjectURL(url); } catch (e3) {}
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        try { URL.revokeObjectURL(url); } catch (e4) {}
+        reject(new Error("decode-failed"));
+      };
+      img.src = url;
+    });
+  }
+  function imgErrorNotice(err) {
+    if (err && err.message === "not-image") return "이미지 파일만 올릴 수 있어요.";
+    return "사진을 불러오지 못했어요. 다른 이미지로 다시 시도해 주세요.";
+  }
+
+  /* ── 기존 레퍼런스 카드 189개: 사진 올리기 / 기본으로 ── */
+  function applyCardPhoto(id) {
+    var el = itemById[id]; if (!el) return;
+    var thumb = el.querySelector(".thumb"); if (!thumb) return;
+    var data = getCustomImg(id);
+    var custom = thumb.querySelector("img[data-custom]");
+    var base = thumb.querySelector("img[data-base-src]");
+    var resetBtn = thumb.querySelector(".photo-reset");
+    if (data) {
+      if (!custom) {
+        custom = document.createElement("img");
+        custom.setAttribute("data-custom", "1");
+        var nameEl = el.querySelector(".name");
+        custom.alt = (nameEl ? nameEl.textContent.trim() : "") + " 올린 사진";
+        custom.decoding = "async";
+        var tools = thumb.querySelector(".thumb-tools");
+        thumb.insertBefore(custom, tools || null);
+      }
+      if (custom.getAttribute("src") !== data) custom.src = data;
+      custom.hidden = false;
+      if (base) base.hidden = true;
+      el.classList.add("has-custom-img");
+      if (resetBtn) resetBtn.hidden = false;
+    } else {
+      if (custom && custom.parentNode) custom.parentNode.removeChild(custom);
+      if (base) {
+        var src = base.getAttribute("data-base-src");
+        if (src) {
+          if (base.getAttribute("src") !== src) base.setAttribute("src", src);
+          base.hidden = thumb.classList.contains("img-fail");
+        } else {
+          base.hidden = true;
+        }
+      }
+      el.classList.remove("has-custom-img");
+      if (resetBtn) resetBtn.hidden = true;
+    }
+  }
+  function saveCardPhoto(id, file) {
+    compressImageFile(file, 900, 0.78).then(function (res) {
+      try {
+        localStorage.setItem(IMG_PREFIX + id, res.dataUrl);
+      } catch (e) {
+        showNotice(QUOTA_MSG);
+        return;
+      }
+      applyCardPhoto(id);
+      showNotice("사진을 올렸어요. 이 카드에 계속 보여요.");
+    }).catch(function (err) {
+      showNotice(imgErrorNotice(err));
+    });
+  }
+  function resetCardPhoto(id) {
+    removeCustomImg(id);
+    applyCardPhoto(id);
+    showNotice("기본 사진으로 되돌렸어요.");
+  }
+  function openCardPhotoPicker(id) {
+    photoTargetId = id;
+    if (!cardPhotoInput) return;
+    cardPhotoInput.value = "";
+    cardPhotoInput.click();
+  }
+  if (cardPhotoInput) {
+    cardPhotoInput.addEventListener("change", function () {
+      var f = cardPhotoInput.files && cardPhotoInput.files[0];
+      var id = photoTargetId; photoTargetId = null;
+      cardPhotoInput.value = "";
+      if (f && id) saveCardPhoto(id, f);
+    });
+  }
+  function initCardPhotos() {
+    items.forEach(function (el) {
+      var id = el.getAttribute("data-id");
+      var thumb = el.querySelector(".thumb");
+      if (!thumb) {
+        thumb = document.createElement("div");
+        thumb.className = "thumb is-cover";
+        el.insertBefore(thumb, el.firstChild);
+      }
+      var baseImg = thumb.querySelector("img:not([data-custom])");
+      if (baseImg && !baseImg.getAttribute("data-base-src")) baseImg.setAttribute("data-base-src", baseImg.getAttribute("src") || "");
+      if (!thumb.querySelector(".thumb-tools")) {
+        var tools = document.createElement("div");
+        tools.className = "thumb-tools";
+        tools.innerHTML = '<button class="photo-reset" type="button" hidden aria-label="기본 사진으로 되돌리기">기본으로</button>' +
+          '<button class="photo-btn" type="button" aria-label="사진 올리기" title="사진 올리기">' + CAMERA_SVG + '<span>사진 올리기</span></button>';
+        thumb.appendChild(tools);
+        tools.querySelector(".photo-btn").addEventListener("click", function () { openCardPhotoPicker(id); });
+        tools.querySelector(".photo-reset").addEventListener("click", function () { resetCardPhoto(id); });
+        thumb.addEventListener("dragover", function (ev) { ev.preventDefault(); thumb.classList.add("dragover"); });
+        thumb.addEventListener("dragleave", function () { thumb.classList.remove("dragover"); });
+        thumb.addEventListener("drop", function (ev) {
+          ev.preventDefault(); thumb.classList.remove("dragover");
+          var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+          if (f) saveCardPhoto(id, f);
+        });
+      }
+      applyCardPhoto(id);
+    });
+  }
+
   /* ── 내 아카이빙 (localStorage + optional Supabase sync hook) ── */
   var notes = [];
   var noteHook = null;
@@ -5197,8 +5397,70 @@ html.auth-locked .gate { display: block; }
   var noteCloseBtn = document.getElementById("noteCloseBtn");
   var noteSaveBtn = document.getElementById("noteSaveBtn");
   var noteSyncBadge = document.getElementById("notesSyncBadge");
+  var notePhotoDrop = document.getElementById("notePhotoDrop");
+  var notePhotoInput = document.getElementById("notePhotoInput");
+  var notePhotoPreview = document.getElementById("notePhotoPreview");
+  var notePhotoEmpty = document.getElementById("notePhotoEmpty");
+  var notePhotoRemove = document.getElementById("notePhotoRemove");
+  var notePhotoImage = "";
   var noteFilterCat = "all";
   var pendingDelete = null;
+
+  function setNotePhoto(dataUrl) {
+    notePhotoImage = dataUrl || "";
+    if (notePhotoPreview) {
+      if (notePhotoImage) { notePhotoPreview.src = notePhotoImage; notePhotoPreview.hidden = false; }
+      else { notePhotoPreview.removeAttribute("src"); notePhotoPreview.hidden = true; }
+    }
+    if (notePhotoEmpty) notePhotoEmpty.hidden = !!notePhotoImage;
+    if (notePhotoRemove) notePhotoRemove.hidden = !notePhotoImage;
+    if (notePhotoDrop) notePhotoDrop.classList.toggle("has-photo", !!notePhotoImage);
+  }
+  function handleNotePhotoFile(file) {
+    compressImageFile(file, 900, 0.78).then(function (res) {
+      setNotePhoto(res.dataUrl);
+      showNotice("사진을 붙였어요. ‘저장’을 누르면 내 아카이빙에 남아요.");
+    }).catch(function (err) {
+      showNotice(imgErrorNotice(err));
+    });
+  }
+  if (notePhotoDrop) {
+    notePhotoDrop.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest(".photo-remove")) return;
+      if (notePhotoInput) { notePhotoInput.value = ""; notePhotoInput.click(); }
+    });
+    notePhotoDrop.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        if (notePhotoInput) { notePhotoInput.value = ""; notePhotoInput.click(); }
+      }
+    });
+    ["dragenter", "dragover"].forEach(function (t) {
+      notePhotoDrop.addEventListener(t, function (ev) { ev.preventDefault(); notePhotoDrop.classList.add("dragover"); });
+    });
+    ["dragleave", "dragend"].forEach(function (t) {
+      notePhotoDrop.addEventListener(t, function () { notePhotoDrop.classList.remove("dragover"); });
+    });
+    notePhotoDrop.addEventListener("drop", function (ev) {
+      ev.preventDefault(); notePhotoDrop.classList.remove("dragover");
+      var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (f) handleNotePhotoFile(f);
+    });
+  }
+  if (notePhotoInput) {
+    notePhotoInput.addEventListener("change", function () {
+      var f = notePhotoInput.files && notePhotoInput.files[0];
+      notePhotoInput.value = "";
+      if (f) handleNotePhotoFile(f);
+    });
+  }
+  if (notePhotoRemove) {
+    notePhotoRemove.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setNotePhoto("");
+      showNotice("사진을 뺐어요.");
+    });
+  }
 
   function loadNotes() {
     try {
@@ -5218,6 +5480,9 @@ html.auth-locked .gate { display: block; }
     if (!n || typeof n !== "object") return null;
     var tags = n.tags;
     if (Array.isArray(tags)) tags = tags.join(", ");
+    var img = typeof n.image === "string" && n.image
+      ? n.image
+      : (typeof n.image_url === "string" ? n.image_url : "");
     return {
       id: String(n.id || newNoteId()),
       title: String(n.title || "").trim(),
@@ -5225,12 +5490,14 @@ html.auth-locked .gate { display: block; }
       category: String(n.category || "").trim(),
       memo: String(n.memo || "").trim(),
       tags: String(tags || "").trim(),
+      image: img,
       created_at: n.created_at || new Date().toISOString(),
       updated_at: n.updated_at || n.created_at || new Date().toISOString()
     };
   }
   function persistNotes() {
-    try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); } catch (e) {}
+    try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); return true; }
+    catch (e) { return false; }
   }
   function hostOf(u) {
     try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u || ""; }
@@ -5281,6 +5548,7 @@ html.auth-locked .gate { display: block; }
         '<div class="note-top"><span class="cat-tag">' + esc(n.category || "미분류") + '</span>' +
         '<div class="note-actions"><button class="note-act" type="button" data-act="edit">수정</button>' +
         '<button class="note-act" type="button" data-act="del">삭제</button></div></div>' +
+        (n.image ? '<div class="note-photo"><img src="' + esc(n.image) + '" alt="' + esc(n.title) + ' 사진" loading="lazy" decoding="async"></div>' : '') +
         '<h3 class="note-title">' + titleHtml + '</h3>' +
         (n.memo ? '<p class="note-memo">' + esc(n.memo) + '</p>' : '') +
         (tags.length ? '<div class="note-tags">' + tags.map(function (t) { return '<span>#' + esc(t) + '</span>'; }).join("") + '</div>' : '') +
@@ -5326,15 +5594,21 @@ html.auth-locked .gate { display: block; }
       noteFormTitle.textContent = "레퍼런스 수정";
       noteEditId.value = n.id; noteTitle.value = n.title; noteUrl.value = n.url;
       noteCategory.value = n.category; noteMemo.value = n.memo; noteTags.value = n.tags;
+      setNotePhoto(n.image || "");
     } else {
       noteFormTitle.textContent = "새 레퍼런스 담기";
       noteEditId.value = ""; noteTitle.value = ""; noteUrl.value = "";
       noteCategory.value = noteFilterCat !== "all" ? noteFilterCat : ""; noteMemo.value = ""; noteTags.value = "";
+      setNotePhoto("");
     }
     try { noteForm.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
     setTimeout(function () { try { noteTitle.focus(); } catch (e) {} }, 60);
   }
-  function closeNoteForm() { if (noteForm) noteForm.hidden = true; noteEditId.value = ""; }
+  function closeNoteForm() {
+    if (noteForm) noteForm.hidden = true;
+    noteEditId.value = "";
+    setNotePhoto("");
+  }
 
   function upsertNoteFromForm() {
     var title = (noteTitle.value || "").trim();
@@ -5343,24 +5617,44 @@ html.auth-locked .gate { display: block; }
     if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
     var now = new Date().toISOString();
     var id = noteEditId.value;
+    var prev = notes;
+    var changed = null;
     if (id) {
-      notes = notes.map(function (n) {
-        if (n.id !== id) return n;
-        var up = Object.assign({}, n, { title: title, url: url, category: (noteCategory.value || "").trim(), memo: (noteMemo.value || "").trim(), tags: (noteTags.value || "").trim(), updated_at: now });
-        pushNote(up, "upsert");
-        return up;
-      });
+      var found = notes.filter(function (x) { return x.id === id; })[0];
+      if (!found) { closeNoteForm(); return; }
+      changed = normalizeNote(Object.assign({}, found, {
+        title: title, url: url,
+        category: (noteCategory.value || "").trim(),
+        memo: (noteMemo.value || "").trim(),
+        tags: (noteTags.value || "").trim(),
+        image: notePhotoImage,
+        updated_at: now
+      }));
+      notes = notes.map(function (n) { return n.id === id ? changed : n; });
     } else {
-      var fresh = normalizeNote({ id: newNoteId(), title: title, url: url, category: (noteCategory.value || "").trim(), memo: (noteMemo.value || "").trim(), tags: (noteTags.value || "").trim(), created_at: now, updated_at: now });
-      notes.push(fresh);
-      pushNote(fresh, "upsert");
+      changed = normalizeNote({
+        id: newNoteId(), title: title, url: url,
+        category: (noteCategory.value || "").trim(),
+        memo: (noteMemo.value || "").trim(),
+        tags: (noteTags.value || "").trim(),
+        image: notePhotoImage,
+        created_at: now, updated_at: now
+      });
+      notes = notes.concat([changed]);
     }
-    persistNotes(); closeNoteForm(); renderNotes();
+    if (!persistNotes()) {
+      notes = prev;
+      showNotice(QUOTA_MSG);
+      return;
+    }
+    pushNote(changed, "upsert");
+    closeNoteForm(); renderNotes();
   }
   function pushNote(note, kind) { if (noteHook) { try { noteHook(kind, note); } catch (e) {} } }
   function deleteNote(id) {
     notes = notes.filter(function (n) { return n.id !== id; });
-    persistNotes(); renderNotes();
+    persistNotes();
+    renderNotes();
     if (noteHook) { try { noteHook("delete", { id: id }); } catch (e) {} }
   }
 
@@ -5386,12 +5680,12 @@ html.auth-locked .gate { display: block; }
           setFav(id, !!(r && r.starred)); setHidden(id, !!(r && r.hidden));
         });
       } finally { applyingRemote = false; }
-      updateStarsAndCounts(); render(); renderInsta();
+      updateStarsAndCounts(); render();
     },
     applyRemoteRow: function (id, starred, hidden) {
       applyingRemote = true;
       try { setFav(id, !!starred); setHidden(id, !!hidden); } finally { applyingRemote = false; }
-      updateStarsAndCounts(); render(); renderInsta();
+      updateStarsAndCounts(); render();
     },
     getPref: function (id) { return { starred: isFav(id), hidden: isHidden(id) }; },
     setChangeHook: function (fn) { prefChangeHook = fn; },
@@ -5399,7 +5693,13 @@ html.auth-locked .gate { display: block; }
     getNotes: function () { return notes.slice(); },
     setNoteHook: function (fn) { noteHook = fn; },
     applyCloudNotes: function (rows) {
-      var mapped = (rows || []).map(normalizeNote).filter(Boolean);
+      var localById = {};
+      notes.forEach(function (n) { localById[n.id] = n; });
+      var mapped = (rows || []).map(function (r) {
+        var n = normalizeNote(r);
+        if (n && !n.image && localById[n.id] && /^data:/.test(localById[n.id].image || "")) n.image = localById[n.id].image;
+        return n;
+      }).filter(Boolean);
       notes = mapped;
       persistNotes(); renderNotes();
     },
@@ -5410,9 +5710,9 @@ html.auth-locked .gate { display: block; }
     }
   };
 
+  initCardPhotos();
   updateStarsAndCounts();
   render();
-  renderInsta();
 })();
 </script>
 
@@ -5572,19 +5872,31 @@ html.auth-locked .gate { display: block; }
 
   /* ---------- sync: 내 아카이빙 (archive_notes, optional) ---------- */
   function noteRow(n) {
+    // 사진은 대부분 data URL이라 기기 용량 때문에 로컬에만 저장하고, https 이미지 주소만 클라우드로 보냄
+    var imgUrl = (n.image && /^https?:/i.test(n.image)) ? n.image : "";
     return {
       id: n.id, user_id: currentUserId, title: n.title, url: n.url || "",
       category: n.category || "", memo: n.memo || "", tags: n.tags || "",
+      image_url: imgUrl,
       created_at: n.created_at || new Date().toISOString(), updated_at: n.updated_at || new Date().toISOString()
     };
   }
   function pushNoteRow(n) {
     if (!sb || !currentUserId) return Promise.resolve();
     if (navigator.onLine === false) return Promise.resolve();
-    return sb.from("archive_notes").upsert(noteRow(n), { onConflict: "id" }).then(function (res) {
+    var row = noteRow(n);
+    return sb.from("archive_notes").upsert(row, { onConflict: "id" }).then(function (res) {
       if (res.error) throw res.error;
       setNotesCloud(true);
-    }).catch(function () { setNotesCloud(false); });
+    }).catch(function () {
+      // archive_notes 테이블에 image_url 컬럼이 없어도 조용히 저장되도록 컬럼 없이 다시 시도
+      var fallback = Object.assign({}, row);
+      delete fallback.image_url;
+      return sb.from("archive_notes").upsert(fallback, { onConflict: "id" }).then(function (res2) {
+        if (res2.error) throw res2.error;
+        setNotesCloud(true);
+      }).catch(function () { setNotesCloud(false); });
+    });
   }
   function deleteNoteRow(id) {
     if (!sb || !currentUserId) return Promise.resolve();
@@ -5594,26 +5906,30 @@ html.auth-locked .gate { display: block; }
       setNotesCloud(true);
     }).catch(function () { setNotesCloud(false); });
   }
+  function selectNoteRows(uid, withImage) {
+    var cols = "id, title, url, category, memo, tags, created_at, updated_at" + (withImage ? ", image_url" : "");
+    return sb.from("archive_notes").select(cols).eq("user_id", uid).order("created_at", { ascending: true });
+  }
   function pullNotes() {
     if (!sb || !currentUserId) return Promise.resolve();
     if (navigator.onLine === false) return Promise.resolve();
     var uid = currentUserId;
-    return sb.from("archive_notes")
-      .select("id, title, url, category, memo, tags, created_at, updated_at")
-      .eq("user_id", uid)
-      .order("created_at", { ascending: true })
-      .then(function (res) {
-        if (currentUserId !== uid) return;
-        if (res.error) { setNotesCloud(false); return; }
-        setNotesCloud(true);
-        var rows = res.data || [];
-        if (rows.length) {
-          app.applyCloudNotes(rows);
-        } else {
-          var local = app.getNotes();
-          if (local.length) Promise.all(local.map(pushNoteRow)).catch(function () {});
-        }
-      }).catch(function () { setNotesCloud(false); });
+    return selectNoteRows(uid, true).then(function (res) {
+      if (currentUserId !== uid) return null;
+      if (res.error) return selectNoteRows(uid, false); // image_url 컬럼이 없어도 조용히 폴백
+      return res;
+    }).then(function (res) {
+      if (!res || currentUserId !== uid) return;
+      if (res.error) { setNotesCloud(false); return; }
+      setNotesCloud(true);
+      var rows = res.data || [];
+      if (rows.length) {
+        app.applyCloudNotes(rows);
+      } else {
+        var local = app.getNotes();
+        if (local.length) Promise.all(local.map(pushNoteRow)).catch(function () {});
+      }
+    }).catch(function () { setNotesCloud(false); });
   }
   function scheduleNotesPull() {
     if (!currentUserId) return;
