@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-wide>
+<html lang="ko" data-wide class="auth-locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -577,9 +577,71 @@ body {
   cursor: pointer;
 }
 .toast-undo:active { background: var(--bg); color: var(--ink); }
+
+/* ===== 개인 로그인 게이트 + 클라우드 동기화 ===== */
+html.auth-locked .wrap { display: none; }
+.gate { display: none; max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+html.auth-locked .gate { display: block; }
+.gate-head { padding: calc(18px + env(safe-area-inset-top)) 0 14px; border-bottom: 2px solid var(--line-strong); }
+.gate-sub { margin: 4px 0 0; font-family: "Hahmlet", serif; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.gate-card { margin: 30px auto 0; max-width: 400px; border: 1px solid var(--line-strong); background: var(--surface); padding: 22px 20px 20px; }
+.gate-title { margin: 0 0 4px; font-family: "Hahmlet", serif; font-size: 22px; line-height: 1.3; }
+.gate-desc { margin: 0 0 18px; font-size: 13px; color: var(--ink-3); line-height: 1.55; }
+.gate-tabs { display: flex; border: 1px solid var(--line-strong); margin-bottom: 16px; }
+.gate-tab { flex: 1; min-height: 42px; border: 0; background: transparent; color: var(--ink-2); font-family: "Pretendard", sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+.gate-tab + .gate-tab { border-left: 1px solid var(--line-strong); }
+.gate-tab.active { background: var(--ink); color: var(--bg); }
+.gate-field { display: block; margin-bottom: 12px; }
+.gate-field span { display: block; margin-bottom: 6px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.gate-field input { width: 100%; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--bg); color: var(--ink); padding: 0 12px; font-family: "Pretendard", sans-serif; font-size: 15px; font-weight: 500; }
+.gate-field input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.gate-submit { width: 100%; min-height: 46px; margin-top: 4px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font-family: "Pretendard", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+.gate-submit:disabled { opacity: 0.55; cursor: default; }
+.gate-submit:active:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.gate-msg { min-height: 20px; margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--accent); }
+.gate-msg.ok { color: var(--ink-2); }
+.gate-foot { max-width: 400px; margin: 18px auto 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); text-align: center; }
+
+.account-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-3); }
+.account-bar[hidden] { display: none; }
+.account-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.sync-state { display: inline-flex; align-items: center; gap: 5px; }
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); display: inline-block; flex-shrink: 0; }
+.sync-state[data-state="synced"] .sync-dot { background: #2E8B57; }
+.sync-state[data-state="syncing"] .sync-dot { background: var(--accent); animation: syncpulse 1s ease-in-out infinite; }
+.sync-state[data-state="offline"] .sync-dot { background: var(--ink-3); }
+@media (prefers-color-scheme: dark) {
+  .sync-state[data-state="synced"] .sync-dot { background: #45B074; }
+}
+@keyframes syncpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.logout-btn { border: 1px solid var(--line-strong); background: transparent; color: var(--ink); font-family: "Pretendard", sans-serif; font-size: 11px; font-weight: 600; padding: 5px 9px; cursor: pointer; }
+.logout-btn:active { background: var(--ink); color: var(--bg); }
 </style>
 </head>
 <body>
+  <section class="gate" id="gate" aria-label="로그인">
+    <div class="gate-head">
+      <h1 class="brand">ARCHIVE INDEX</h1>
+      <p class="gate-sub">패션 · 디자인 레퍼런스 아카이브 · 개인용</p>
+    </div>
+    <div class="gate-card">
+      <h2 class="gate-title" id="gateTitle">다시 오셨네요</h2>
+      <p class="gate-desc" id="gateDesc">나경님 개인 아카이브예요. 이메일과 비밀번호로 로그인하면 폰·컴퓨터가 같은 찜·숨김 기록을 써요.</p>
+      <div class="gate-tabs" role="tablist">
+        <button class="gate-tab active" id="tabLogin" type="button" role="tab" aria-selected="true">로그인</button>
+        <button class="gate-tab" id="tabSignup" type="button" role="tab" aria-selected="false">계정 만들기</button>
+      </div>
+      <form id="gateForm" novalidate>
+        <label class="gate-field" for="gateEmail"><span>이메일</span><input id="gateEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required></label>
+        <label class="gate-field" for="gatePass"><span>비밀번호</span><input id="gatePass" type="password" autocomplete="current-password" placeholder="6자 이상" required></label>
+        <button class="gate-submit" id="gateSubmit" type="submit">로그인</button>
+        <p class="gate-msg" id="gateMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <p class="gate-foot">처음이면 ‘계정 만들기’ 탭에서 이메일·비밀번호로 한 번만 가입하면 돼요.<br>가입 확인 메일의 링크를 누르면 이 화면으로 돌아오고, 그다음부터는 이메일·비밀번호로 로그인해요.</p>
+  </section>
+
   <div class="wrap">
     <header class="masthead">
       <div class="mast-top">
@@ -587,6 +649,13 @@ body {
         <div class="count-pill" id="savedPill">찜 <b id="savedCount">0</b></div>
       </div>
       <p class="brand-ko">패션 · 디자인 레퍼런스 모음 (100개 · 바로 열기)</p>
+      <div class="account-bar" id="accountBar" hidden>
+        <span class="account-who" id="accountWho"></span>
+        <span class="account-actions">
+          <span class="sync-state" id="syncState" data-state="synced"><span class="sync-dot" aria-hidden="true"></span><span id="syncText">동기화됨</span></span>
+          <button class="logout-btn" id="logoutBtn" type="button">로그아웃</button>
+        </span>
+      </div>
     </header>
 
     <div class="controls">
@@ -3012,6 +3081,9 @@ body {
   var currentCat = "all";
   try { currentCat = sessionStorage.getItem("ref_tab") || "all"; } catch (e) {}
 
+  var prefChangeHook = null;
+  var applyingRemote = false;
+
   function isFav(id) {
     try { return localStorage.getItem(FAV_PREFIX + id) === "1"; }
     catch (e) { return false; }
@@ -3022,6 +3094,7 @@ body {
       if (val) localStorage.setItem(FAV_PREFIX + id, "1");
       else localStorage.removeItem(FAV_PREFIX + id);
     } catch (e) {}
+    if (!applyingRemote && prefChangeHook) prefChangeHook(id);
   }
 
   function isHidden(id) {
@@ -3034,6 +3107,7 @@ body {
       if (val) localStorage.setItem(HIDE_PREFIX + id, "1");
       else localStorage.removeItem(HIDE_PREFIX + id);
     } catch (e) {}
+    if (!applyingRemote && prefChangeHook) prefChangeHook(id);
   }
 
   function updateStarsAndCounts() {
@@ -3198,8 +3272,308 @@ body {
     a.rel = "noopener noreferrer";
   });
 
+  function applyRemote(map) {
+    applyingRemote = true;
+    try {
+      items.forEach(function (el) {
+        var id = el.getAttribute("data-id");
+        var r = map[id];
+        setFav(id, !!(r && r.starred));
+        setHidden(id, !!(r && r.hidden));
+      });
+    } finally { applyingRemote = false; }
+    updateStarsAndCounts();
+    render();
+  }
+
+  function applyRemoteRow(id, starred, hidden) {
+    applyingRemote = true;
+    try { setFav(id, !!starred); setHidden(id, !!hidden); }
+    finally { applyingRemote = false; }
+    updateStarsAndCounts();
+    render();
+  }
+
+  window.__archive = {
+    applyRemote: applyRemote,
+    applyRemoteRow: applyRemoteRow,
+    getPref: function (id) { return { starred: isFav(id), hidden: isHidden(id) }; },
+    setChangeHook: function (fn) { prefChangeHook = fn; }
+  };
+
   updateStarsAndCounts();
   render();
+})();
+</script>
+
+<!-- 개인 로그인 게이트 + Supabase 실시간 동기화 (공개용 publishable 키만 사용) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://dgcbxocbbklhgelobxsc.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_eLCzJs77vSBKV-Vw5m0kZg_BZPUJAtQ";
+
+  var root = document.documentElement;
+  var app = window.__archive;
+  var gateForm = document.getElementById("gateForm");
+  var gateEmail = document.getElementById("gateEmail");
+  var gatePass = document.getElementById("gatePass");
+  var gateSubmit = document.getElementById("gateSubmit");
+  var gateMsg = document.getElementById("gateMsg");
+  var gateTitle = document.getElementById("gateTitle");
+  var gateDesc = document.getElementById("gateDesc");
+  var tabLogin = document.getElementById("tabLogin");
+  var tabSignup = document.getElementById("tabSignup");
+  var accountBar = document.getElementById("accountBar");
+  var accountWho = document.getElementById("accountWho");
+  var syncState = document.getElementById("syncState");
+  var syncText = document.getElementById("syncText");
+  var logoutBtn = document.getElementById("logoutBtn");
+
+  var mode = "login";
+  var sb = null;
+  try {
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+    }
+  } catch (e) { sb = null; }
+
+  var currentUserId = null;
+  var channel = null;
+  var pending = {};
+  var focusTimer = null;
+
+  function setSync(state) {
+    if (!syncState || !syncText) return;
+    syncState.setAttribute("data-state", state);
+    syncText.textContent = state === "synced" ? "동기화됨" : state === "syncing" ? "동기화 중…" : "오프라인";
+  }
+
+  function showMsg(text, ok) {
+    if (!gateMsg) return;
+    gateMsg.textContent = text || "";
+    gateMsg.classList.toggle("ok", !!ok);
+  }
+
+  function setBusy(busy) {
+    if (!gateSubmit) return;
+    gateSubmit.disabled = !!busy;
+    gateSubmit.textContent = busy ? (mode === "signup" ? "가입 중…" : "로그인 중…") : (mode === "signup" ? "계정 만들기" : "로그인");
+  }
+
+  function setMode(next) {
+    mode = next === "signup" ? "signup" : "login";
+    var isSignup = mode === "signup";
+    tabLogin.classList.toggle("active", !isSignup);
+    tabSignup.classList.toggle("active", isSignup);
+    tabLogin.setAttribute("aria-selected", isSignup ? "false" : "true");
+    tabSignup.setAttribute("aria-selected", isSignup ? "true" : "false");
+    gateTitle.textContent = isSignup ? "처음 한 번만 가입하면 돼요" : "다시 오셨네요";
+    gateDesc.textContent = isSignup
+      ? "이메일과 비밀번호로 계정을 만들면 확인 메일이 가요. 링크를 누르면 바로 로그인돼요."
+      : "나경님 개인 아카이브예요. 이메일과 비밀번호로 로그인하면 폰·컴퓨터가 같은 찜·숨김 기록을 써요.";
+    gatePass.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    gatePass.setAttribute("placeholder", isSignup ? "6자 이상 새 비밀번호" : "비밀번호");
+    showMsg("");
+    setBusy(false);
+  }
+
+  function translateError(err) {
+    var msg = (err && (err.message || err.error_description || err.msg)) || "";
+    var code = (err && (err.code || err.error_code)) || "";
+    var m = (msg + " " + code).toLowerCase();
+    if (m.indexOf("invalid login credentials") !== -1) return "이메일 또는 비밀번호가 맞지 않아요.";
+    if (m.indexOf("email not confirmed") !== -1) return "아직 이메일 확인 전이에요. 받은 메일의 확인 링크를 먼저 눌러 주세요.";
+    if (m.indexOf("user already registered") !== -1 || m.indexOf("user_already_exists") !== -1) return "이미 가입된 이메일이에요. ‘로그인’ 탭에서 로그인해 주세요.";
+    if (m.indexOf("password should be at least") !== -1 || m.indexOf("weak_password") !== -1) return "비밀번호는 6자 이상이어야 해요.";
+    if (m.indexOf("unable to validate email") !== -1 || m.indexOf("invalid format") !== -1 || m.indexOf("email_address_invalid") !== -1) return "이메일 형식이 맞지 않아요.";
+    if (m.indexOf("rate limit") !== -1 || m.indexOf("over_email_send_rate_limit") !== -1) return "메일 발송 한도를 넘었어요. 1분쯤 뒤에 다시 시도해 주세요.";
+    if (m.indexOf("failed to fetch") !== -1 || m.indexOf("networkerror") !== -1) return "인터넷 연결을 확인해 주세요.";
+    return msg || "문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.";
+  }
+
+  function lock() {
+    root.classList.add("auth-locked");
+    accountBar.hidden = true;
+    accountWho.textContent = "";
+  }
+
+  function unlock(u) {
+    root.classList.remove("auth-locked");
+    accountBar.hidden = false;
+    accountWho.textContent = (u && u.email ? u.email : "로그인됨") + " ·";
+  }
+
+  /* ---------- 동기화 ---------- */
+
+  function rowFor(id) {
+    var p = app.getPref(id);
+    return { user_id: currentUserId, item_id: id, starred: p.starred, hidden: p.hidden, updated_at: new Date().toISOString() };
+  }
+
+  function queuePush(id) {
+    if (!currentUserId || !sb) return;
+    pending[id] = true;
+    flushPending();
+  }
+
+  function flushPending() {
+    if (!sb || !currentUserId) return Promise.resolve();
+    var ids = Object.keys(pending);
+    if (!ids.length) return Promise.resolve();
+    pending = {};
+    if (navigator.onLine === false) {
+      ids.forEach(function (id) { pending[id] = true; });
+      setSync("offline");
+      return Promise.resolve();
+    }
+    var rows = ids.map(rowFor);
+    setSync("syncing");
+    return sb.from("archive_prefs").upsert(rows, { onConflict: "user_id,item_id" }).then(function (res) {
+      if (res.error) throw res.error;
+      if (Object.keys(pending).length) return flushPending();
+      setSync("synced");
+    }).catch(function () {
+      ids.forEach(function (id) { pending[id] = true; });
+      setSync("offline");
+    });
+  }
+
+  function pull() {
+    if (!sb || !currentUserId) return Promise.resolve();
+    if (navigator.onLine === false) { setSync("offline"); return Promise.resolve(); }
+    setSync("syncing");
+    var uid = currentUserId;
+    var keep = {};
+    Object.keys(pending).forEach(function (id) { keep[id] = app.getPref(id); });
+    return sb.from("archive_prefs").select("item_id, starred, hidden").eq("user_id", uid).then(function (res) {
+      if (res.error) throw res.error;
+      if (currentUserId !== uid) return;
+      var map = {};
+      (res.data || []).forEach(function (r) { map[r.item_id] = r; });
+      app.applyRemote(map);
+      Object.keys(keep).forEach(function (id) { app.applyRemoteRow(id, keep[id].starred, keep[id].hidden); });
+      setSync(Object.keys(pending).length ? "syncing" : "synced");
+    }).catch(function () {
+      setSync("offline");
+    });
+  }
+
+  function subscribeRealtime(uid) {
+    if (!sb || typeof sb.channel !== "function") return;
+    try {
+      channel = sb.channel("archive_prefs_sync")
+        .on("postgres_changes", { event: "*", schema: "public", table: "archive_prefs", filter: "user_id=eq." + uid }, function (payload) {
+          var row = payload && payload.new;
+          if (!row || !row.item_id || pending[row.item_id]) return;
+          app.applyRemoteRow(row.item_id, row.starred, row.hidden);
+        })
+        .subscribe(function () { /* CHANNEL_ERROR · TIMED_OUT 등은 무시하고 focus 동기화로 폴백 */ });
+    } catch (e) { channel = null; }
+  }
+
+  function startSync(u) {
+    if (!u || !u.id || currentUserId === u.id) return;
+    currentUserId = u.id;
+    pending = {};
+    app.setChangeHook(queuePush);
+    subscribeRealtime(u.id);
+    flushPending().then(pull);
+  }
+
+  function stopSync() {
+    currentUserId = null;
+    pending = {};
+    app.setChangeHook(null);
+    if (channel && sb) { try { sb.removeChannel(channel); } catch (e) {} }
+    channel = null;
+  }
+
+  function scheduleRefresh() {
+    if (!currentUserId) return;
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = setTimeout(function () {
+      focusTimer = null;
+      if (!currentUserId) return;
+      flushPending().then(pull);
+    }, 300);
+  }
+
+  /* ---------- 로그인 UI ---------- */
+
+  tabLogin.addEventListener("click", function () { setMode("login"); });
+  tabSignup.addEventListener("click", function () { setMode("signup"); });
+
+  gateForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!sb) { showMsg("연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요."); return; }
+    var email = (gateEmail.value || "").trim();
+    var pass = gatePass.value || "";
+    if (email.indexOf("@") < 1 || email.indexOf(".") < 0) { showMsg("이메일을 정확히 입력해 주세요."); return; }
+    if (pass.length < 6) { showMsg("비밀번호는 6자 이상이어야 해요."); return; }
+    setBusy(true);
+    showMsg("");
+    if (mode === "signup") {
+      sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: location.origin + location.pathname } })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          if (res.data && res.data.session) {
+            showMsg("가입 완료! 바로 로그인됐어요.", true);
+          } else {
+            showMsg("가입 확인 메일을 보냈어요. 메일함(스팸함 포함)에서 링크를 누르면 로그인돼요.", true);
+          }
+        })
+        .catch(function (err) { showMsg(translateError(err)); })
+        .then(function () { setBusy(false); });
+    } else {
+      sb.auth.signInWithPassword({ email: email, password: pass })
+        .then(function (res) {
+          if (res.error) throw res.error;
+          gatePass.value = "";
+        })
+        .catch(function (err) { showMsg(translateError(err)); })
+        .then(function () { setBusy(false); });
+    }
+  });
+
+  logoutBtn.addEventListener("click", function () {
+    if (!sb) return;
+    sb.auth.signOut().then(function (res) {
+      if (res && res.error) showMsg("로그아웃하지 못했어요. 인터넷 연결을 확인해 주세요.");
+    }).catch(function () {});
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") scheduleRefresh();
+  });
+  window.addEventListener("focus", scheduleRefresh);
+  window.addEventListener("online", function () { if (currentUserId) scheduleRefresh(); });
+  window.addEventListener("offline", function () { if (currentUserId) setSync("offline"); });
+
+  if (sb) {
+    sb.auth.onAuthStateChange(function (event, session) {
+      var u = session && session.user;
+      if (u) {
+        unlock(u);
+        setTimeout(function () { startSync(u); }, 0);
+      } else {
+        stopSync();
+        lock();
+      }
+    });
+    sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (s && s.user) { unlock(s.user); startSync(s.user); }
+      else { lock(); }
+    }).catch(function () { lock(); });
+  } else {
+    lock();
+    showMsg("연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
+  }
+
+  setMode("login");
 })();
 </script>
 </body>
