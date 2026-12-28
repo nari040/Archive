@@ -1,17 +1,20 @@
-# 패션·디자인 아카이브 (100)
+# 패션·디자인 아카이브 (189)
 
-런웨이·매거진·여행·그래픽·가구·폰트·영상·웹·역사·앱·도서·다큐까지, 공나경님이 모은 패션·디자인 레퍼런스 100개를 한 화면에서 바로 열어 보는 아카이브입니다.
+런웨이·매거진·그래픽·인테리어·빈티지·이론·웹·영상·역사·앱·도서·다큐·여행까지, 공나경님이 모은 패션·디자인 레퍼런스 **189개**를 한 화면에서 바로 열어 보는 아카이브입니다.
 
 - 라이브 주소: https://nari040.github.io/Archive/
 
 ## 쓰는 법
 
 - **로그인**: 사이트를 열면 먼저 개인 로그인 화면이 나옵니다. 이메일 + 비밀번호로 로그인하고, 처음 한 번만 `계정 만들기` 탭에서 가입합니다(가입 확인 메일의 링크를 누르면 로그인됩니다).
+- **상단 화면 전환**: `레퍼런스` / `내 아카이빙` 두 페이지를 세그먼트 버튼으로 오갑니다.
+- **미감·취향 노트**: `레퍼런스` 맨 위에서 `@tpp.mag`의 ‘취향을 기르는 4가지 방법’ 명언이 돌아가며 보이고, `미감 노트 펼쳐 보기`를 누르면 `@tpp.mag` 4가지와 `@tae_yunn6`의 ‘미감 기르는 법’ TIP을 펼쳐 볼 수 있어요.
 - **검색**: 이름·키워드(예: 데님, 런웨이, 일본, 무료)로 실시간 필터링
-- **분야 탭**: 런웨이 / 매거진·계정 / 여행·로컬 / 그래픽·무드 / 가구·소재 / 폰트·툴 / 영상·포스터 / 웹·UI / 역사·데님 / 앱 / 도서 / 다큐
+- **분야 탭**: 런웨이 / 매거진·계정 / 그래픽·무드 / 인테리어·공간 / 가구·소재 / 빈티지·마켓 / 툴·글쓰기 / 이론·논문 / 웹·UI / 영상·포스터 / 역사·아카이브 / 앱 / 도서 / 다큐 / 여행·로컬
+- **카드**: 각 항목에 한 줄 소개 + `사용법`/`활용` 두 줄 가이드. 링크는 새 탭에서 열립니다.
 - **별(찜)**: 항목 오른쪽 별을 눌러 저장하고 `찜한 것` 탭에서 모아 보기
 - **숨기기·복원**: 휴지통을 누르면 `숨긴 항목` 탭으로 이동하며, 6초 안에 `되돌리기`를 누르거나 `숨긴 항목` 탭에서 `복원`을 누르면 돌아옴
-- 링크는 새 탭에서 열립니다.
+- **내 아카이빙**: 직접 찾은 레퍼런스를 제목·URL·카테고리·한 줄 메모·태그로 담고, 수정·삭제·검색·카테고리 필터링하는 개인 스크랩북. 상단 배지가 `로컬 저장됨` / `클라우드 동기화됨`을 표시해요.
 
 ## 개인 로그인 + 동기화 (Supabase)
 
@@ -21,6 +24,30 @@
 - 헤더에 로그인한 이메일, 동기화 상태 점(`동기화됨` / `동기화 중…` / `오프라인`), `로그아웃` 버튼이 있습니다.
 - **무료 플랜만 사용**합니다. 페이지에는 공개용 `publishable` 키만 들어 있고 비밀 키(`secret` / `service_role`)는 넣지 않았습니다.
 - **개인정보 보호**: `archive_prefs`는 RLS(Row Level Security)가 켜져 있어 `auth.uid() = user_id`인 본인 행만 읽고 쓸 수 있습니다. 공개 GitHub 저장소라 `index.html` 소스 자체는 누구나 볼 수 있지만, 사이트 화면은 로그인 전에는 보이지 않고 개인 기록은 로그인한 본인 계정만 접근할 수 있습니다.
+
+### 내 아카이빙 저장 구조
+
+- 우선 `localStorage` 키 `my_archive_notes_v1`에 즉시 저장됩니다(오프라인에서도 동작).
+- 로그인 상태에서는 Supabase `archive_notes` 테이블과 동기화됩니다. 테이블이 아직 없으면 오류 없이 `로컬 저장됨`으로 조용히 폴백하고, 테이블을 만들면 자동으로 `클라우드 동기화됨`으로 바뀝니다.
+- 테이블 스키마:
+
+```sql
+create table if not exists public.archive_notes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  url text default '',
+  category text default '',
+  memo text default '',
+  tags text default '',
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+alter table public.archive_notes enable row level security;
+create policy "own notes" on public.archive_notes
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+alter publication supabase_realtime add table public.archive_notes;
+```
 
 ## 파일
 
